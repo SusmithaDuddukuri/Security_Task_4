@@ -1,0 +1,1 @@
+import {describe,it,expect} from "vitest";import {roles} from "../src/data.js";describe("workspace",()=>{it("has five roles",()=>expect(roles).toHaveLength(5));});
