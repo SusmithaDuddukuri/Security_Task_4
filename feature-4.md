@@ -1,1 +1,1 @@
-feat: add responsive navigation
+Feature 4 implementation
