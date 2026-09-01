@@ -1,1 +1,1 @@
-test: add coverage and documentation
+Feature 6 implementation
