@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { records, roles } from "./data.js";
-import { DOMAIN_MODULE_COUNT, summarizeWorkspace } from "./domain/index.js";
+import { summarizeWorkspace } from "./domain/index.js";
 
 const NAV = [
   ["Overview", "home", "Command center"],
@@ -14,7 +14,7 @@ const NAV = [
 ];
 const USERS = { Administrator: "admin@local", "Security Analyst": "operator@local", "Incident Responder": "engineer@local", Auditor: "auditor@local", Manager: "manager@local" };
 const PASS = { Administrator: "admin123", "Security Analyst": "operator123", "Incident Responder": "engineer123", Auditor: "auditor123", Manager: "manager123" };
-const DOMAIN_MODULE_COUNT = 180;
+const DOMAIN_MODULE_COUNT = 12;
 
 function Icon({ name, size = 18, strokeWidth = 1.9 }) {
   const paths = {
