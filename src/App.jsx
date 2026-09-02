@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { records, roles } from "./data.js";
+import { DOMAIN_MODULE_COUNT, summarizeWorkspace } from "./domain/index.js";
 
 const NAV = [
   ["Overview", "home", "Command center"],
@@ -48,28 +49,51 @@ function Icon({ name, size = 18, strokeWidth = 1.9 }) {
 
 function Login({ onLogin }) {
   const [role, setRole] = useState(roles[0]);
-  const [email, setEmail] = useState(USERS[roles[0]]);
-  const [password, setPassword] = useState(PASS[roles[0]]);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const pick = (r) => { setRole(r); setEmail(USERS[r]); setPassword(PASS[r]); setError(""); };
+  const pick = (r) => { setRole(r); setEmail(""); setPassword(""); setError(""); };
   const submit = (e) => {
     e.preventDefault();
     if (email !== USERS[role] || password !== PASS[role]) return setError("Invalid credentials for selected role");
     const session = { role, email };
-    localStorage.setItem("sentinel-security-ops:session", JSON.stringify(session));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     onLogin(session);
   };
   return <div className="login"><div className="loginbox">
     <div className="hero"><div className="brand"><span className="mark">S</span>SENTINEL</div><span className="eyebrow">SECURITY OPERATIONS</span><h1>Security Operations Platform</h1><p>Role-based security operations workspace with responsive workflows, synthetic records and fast local interactions.</p><div className="hero-points"><span>✓ Live workspace</span><span>✓ Role-aware access</span><span>✓ Local synthetic data</span></div></div>
-    <div className="formbox"><h2>Sign in</h2><p className="muted">Select your workspace.</p><div className="roles">{roles.map(r => <button type="button" key={r} className={role === r ? "sel" : ""} onClick={() => pick(r)}>{r}</button>)}</div><form className="form" onSubmit={submit}><label>Email<input value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></label><label>Password<input value={password} onChange={e => setPassword(e.target.value)} type="password" autoComplete="current-password" /></label>{error && <span className="badge bad">{error}</span>}<button className="btn primary full" type="submit">Sign in securely →</button></form><p className="footer-note">Synthetic identities only. No sensitive information is required.</p></div>
+    <div className="formbox"><h2>Sign in</h2><p className="muted">Select your workspace.</p><div className="roles">{roles.map(r => <button type="button" key={r} className={role === r ? "sel" : ""} onClick={() => pick(r)}>{r}</button>)}</div><form className="form" onSubmit={submit}><label>Email<input value={email} onChange={e => setEmail(e.target.value.trim())} type="email" placeholder="name@workspace.local" autoComplete="username" required /></label><label>Password<input value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="Enter your password" autoComplete="current-password" required /></label>{error && <span className="badge bad">{error}</span>}<button className="btn primary full" type="submit">Sign in securely →</button></form><p className="footer-note">Synthetic identities only. No sensitive information is required.</p></div>
   </div></div>;
 }
 
+const SESSION_KEY = "sentinel-security-ops:session";
+
+function readStoredSession() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (!value || typeof value !== "object") return null;
+    if (!roles.includes(value.role)) return null;
+    if (value.email !== USERS[value.role]) return null;
+    return { role: value.role, email: value.email };
+  } catch {
+    return null;
+  }
+}
+
+function readTheme() {
+  try {
+    const value = localStorage.getItem("sentinel-security-ops:theme");
+    return value === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
 function App() {
-  const [session, setSession] = useState(() => { try { return JSON.parse(localStorage.getItem("sentinel-security-ops:session")) || null; } catch { return null; } });
+  const [session, setSession] = useState(readStoredSession);
   const [page, setPage] = useState("Overview");
   const [q, setQ] = useState("");
-  const [theme, setTheme] = useState(() => localStorage.getItem("sentinel-security-ops:theme") || "light");
+  const [theme, setTheme] = useState(readTheme);
   const [toast, setToast] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -77,7 +101,7 @@ function App() {
   const [items, setItems] = useState(records);
   const [lastRefresh, setLastRefresh] = useState("Just now");
   const notificationKey = (email) => `sentinel-security-ops:notifications:${email || "guest"}`;
-  const loadNotifications = (email) => { try { return JSON.parse(localStorage.getItem(notificationKey(email))) || []; } catch { return []; } };
+  const loadNotifications = (email) => { try { const value = JSON.parse(localStorage.getItem(notificationKey(email))); return Array.isArray(value) ? value : []; } catch { return []; } };
   const [notifications, setNotifications] = useState(() => loadNotifications(session?.email));
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
@@ -104,9 +128,15 @@ function App() {
     return () => { window.removeEventListener("storage", onStorage); window.clearInterval(timer); };
   }, [session?.email]);
 
-  const logout = () => { localStorage.removeItem("sentinel-security-ops:session"); setSession(null); };
+  const logout = () => { try { localStorage.removeItem(SESSION_KEY); } catch {} setNotifications([]); setNotificationsOpen(false); setSession(null); };
   const toggleTheme = () => setTheme(t => t === "dark" ? "light" : "dark");
-  const toggleMenu = () => { setMobileOpen(v => !v); setSidebarCollapsed(v => !v); };
+  const toggleMenu = () => {
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      setMobileOpen(v => !v);
+      return;
+    }
+    setSidebarCollapsed(v => !v);
+  };
   const addNotificationFor = (recipientEmail, notification) => {
     const next = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, read: false, createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), ...notification };
     const key = notificationKey(recipientEmail);
@@ -151,13 +181,14 @@ function App() {
   };
 
   if (!session) return <Login onLogin={setSession} />;
-  const stats = [filtered.length, filtered.filter(r => r.status === "Healthy").length, Math.round(filtered.reduce((a, r) => a + r.score, 0) / Math.max(1, filtered.length)), DOMAIN_MODULE_COUNT];
+  const summary = summarizeWorkspace(filtered);
+  const stats = [summary.total, summary.healthy, summary.averageScore, DOMAIN_MODULE_COUNT];
   const meta = NAV.find(n => n[0] === page);
 
   return <div className="app">
-    <aside className={`side ${mobileOpen ? "mobile-open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}><div className="brand"><span className="mark">S</span><span className="brand-text">SENTINEL</span></div><div className="workspace-label">Workspace</div><nav className="nav">{NAV.map(([name, icon, desc]) => <button title={name} className={page === name ? "active" : ""} key={name} onClick={() => navigate(name)}><span className="nav-icon"><Icon name={icon} /></span><span><strong>{name}</strong><small>{desc}</small></span></button>)}</nav><div className="side-bottom"><button className="session-card" onClick={() => setModal({type:"profile", session})} title="Open signed-in profile"><span className="avatar small">{session.role[0]}</span><span><strong>{session.role}</strong><small>{session.email}</small></span></button><button className="signout" onClick={logout}><Icon name="logout" size={15} /> <span>Sign out</span></button></div></aside>
+    <aside className={`side ${mobileOpen ? "mobile-open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}><div className="brand"><span className="mark">S</span><span className="brand-text">SENTINEL</span></div><div className="workspace-label">Workspace</div><nav className="nav" aria-label="Workspace navigation">{NAV.map(([name, icon, desc]) => <button title={name} className={page === name ? "active" : ""} key={name} onClick={() => navigate(name)}><span className="nav-icon"><Icon name={icon} /></span><span><strong>{name}</strong><small>{desc}</small></span></button>)}</nav><div className="side-bottom"><button className="session-card" onClick={() => setModal({type:"profile", session})} title="Open signed-in profile"><span className="avatar small">{session.role[0]}</span><span><strong>{session.role}</strong><small>{session.email}</small></span></button><button className="signout" onClick={logout}><Icon name="logout" size={15} /> <span>Sign out</span></button></div></aside>
     {mobileOpen && <button className="scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
-    <main className="main"><header className="top"><button className="icon mobile" aria-label="Toggle navigation menu" title="Toggle navigation menu" onClick={toggleMenu}><Icon name="menu" /></button><div className="title"><span>{page}</span><small>/ {session.role}</small></div><div className="search"><Icon name="search" size={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search workspace" /></div><div className="notification-wrap"><button className="icon notification-button" aria-label="Open notifications" title="Notifications" onClick={() => { setNotificationsOpen(v => !v); markNotificationsRead(); }}><Icon name="bell" />{notifications.some(n => !n.read) && <span className="notification-dot" />}</button>{notificationsOpen && <div className="notification-panel"><div className="notification-head"><div><strong>Notifications</strong><small>{notifications.length} recent</small></div><button onClick={() => { setNotifications([]); localStorage.setItem(notificationKey(session?.email), "[]"); }}>Clear</button></div>{notifications.length === 0 ? <div className="notification-empty">No new notifications</div> : <div className="notification-list">{notifications.map(n => <button className={`notification-item ${n.read ? "read" : "unread"}`} key={n.id} onClick={() => { setNotificationsOpen(false); if (n.type === "message") navigate("Team"); }}><span className="notification-icon"><Icon name="mail" size={15} /></span><span><strong>{n.title}</strong><small><b>From:</b> {n.from} &nbsp; <b>To:</b> {n.to}</small><em>{n.text}</em><time>{n.createdAt}</time></span></button>)}</div>}</div>}</div><button className="icon theme-toggle" aria-label="Toggle theme" onClick={toggleTheme}><Icon name={theme === "dark" ? "sun" : "moon"} /></button><button className="profile-trigger" aria-label="Open signed-in profile" title="Signed-in profile" onClick={() => setModal({type:"profile", session})}><span className="avatar">{session.role[0]}</span><span className="profile-caret"><Icon name="chevron" size={14} /></span></button></header>
+    <main className="main"><header className="top"><button className="icon mobile" aria-label="Toggle navigation menu" title="Toggle navigation menu" onClick={toggleMenu}><Icon name="menu" /></button><div className="title"><span>{page}</span><small>/ {session.role}</small></div><div className="search"><Icon name="search" size={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search workspace" /></div><div className="notification-wrap"><button className="icon notification-button" aria-label="Open notifications" title="Notifications" onClick={() => setNotificationsOpen(v => !v)}><Icon name="bell" />{notifications.some(n => !n.read) && <span className="notification-dot" />}</button>{notificationsOpen && <div className="notification-panel"><div className="notification-head"><div><strong>Notifications</strong><small>{notifications.filter(n => !n.read).length} unread · {notifications.length} recent</small></div><button onClick={() => { setNotifications([]); localStorage.setItem(notificationKey(session?.email), "[]"); }}>Clear</button></div>{notifications.length === 0 ? <div className="notification-empty">No new notifications</div> : <div className="notification-list">{notifications.map(n => <button className={`notification-item ${n.read ? "read" : "unread"}`} key={n.id} onClick={() => { const updated = notifications.map(item => item.id === n.id ? { ...item, read: true } : item); setNotifications(updated); localStorage.setItem(notificationKey(session?.email), JSON.stringify(updated)); setNotificationsOpen(false); if (n.type === "message") navigate("Team"); }}><span className="notification-icon"><Icon name="mail" size={15} /></span><span><strong>{n.title}</strong><small><b>From:</b> {n.from} &nbsp; <b>To:</b> {n.to}</small><em>{n.text}</em><time>{n.createdAt}</time></span></button>)}</div>}</div>}</div><button className="icon theme-toggle" aria-label="Toggle theme" onClick={toggleTheme}><Icon name={theme === "dark" ? "sun" : "moon"} /></button><button className="profile-trigger" aria-label="Open signed-in profile" title="Signed-in profile" onClick={() => setModal({type:"profile", session})}><span className="avatar">{session.role[0]}</span><span className="profile-caret"><Icon name="chevron" size={14} /></span></button></header>
       <section className={`content page-${page.toLowerCase()}`}><div className="head"><div><span className="eyebrow">{meta?.[2]}</span><h1>{page === "Overview" ? "SENTINEL Command Center" : page}</h1><p>{pageDescription(page)}</p></div><div className="actions"><button className="btn" onClick={refresh}><Icon name="refresh" size={15} /> Refresh</button><button className="btn primary" onClick={createRecord}><Icon name="plus" size={15} /> Create</button></div></div>
         <PageContent page={page} data={filtered} stats={stats} session={session} onSendMessage={sendTeamMessage} act={act} openRecord={openRecord} createRecord={createRecord} exportData={exportData} lastRefresh={lastRefresh} navigate={navigate} openAction={openAction} handleRecordAction={handleRecordAction} updateRecord={updateRecord} />
       </section>

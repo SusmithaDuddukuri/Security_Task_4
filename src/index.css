@@ -27,3 +27,24 @@
 /* Messaging notifications */
 .notification-wrap{position:relative;flex:none}.notification-button{position:relative;display:grid;place-items:center}.notification-dot{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:#d94b3d;border:2px solid var(--surface)}.notification-panel{position:absolute;right:0;top:48px;width:min(390px,calc(100vw - 30px));max-height:470px;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 45px rgba(20,32,55,.16);z-index:70}.notification-head{display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border-bottom:1px solid var(--line)}.notification-head>div{display:grid;gap:3px}.notification-head strong{font-size:13px}.notification-head small{font-size:10px;color:var(--muted)}.notification-head button{border:0;background:transparent;color:var(--primary);font-size:10px;font-weight:750;cursor:pointer}.notification-list{max-height:410px;overflow:auto}.notification-item{width:100%;display:flex;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:13px 14px;cursor:pointer}.notification-item:hover{background:var(--surface2)}.notification-icon{width:32px;height:32px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:none}.notification-item>span:last-child{min-width:0;display:grid;gap:4px}.notification-item strong{font-size:11px}.notification-item small{font-size:9px;color:var(--muted)}.notification-item small b{color:var(--text);font-weight:700}.notification-item em{font-size:10px;line-height:1.45;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.notification-item time{font-size:9px;color:var(--muted)}.notification-empty{padding:35px 18px;text-align:center;color:var(--muted);font-size:11px}.message-routing{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.message-routing>div{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:10px;display:grid;gap:4px}.message-routing span{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:750}.message-routing strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.action-field{display:grid;gap:5px;font-size:11px;font-weight:750;margin-top:12px}.action-field input,.action-field textarea{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:9px;padding:10px;resize:vertical}.action-field textarea{line-height:1.5}@media(max-width:700px){.notification-panel{position:fixed;right:15px;top:64px}.message-routing{grid-template-columns:1fr}}
 .received-messages{margin-top:16px}.received-list{display:grid;gap:0}.received-item{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.received-item:first-child{border-top:0}.received-item>div:last-child{min-width:0}.received-item strong{display:block;font-size:11px}.received-item small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.received-item p{margin:5px 0 0;font-size:10px;line-height:1.45;overflow-wrap:anywhere}.empty-message{font-size:11px;padding:8px 0 2px}.notification-item.unread{background:var(--primary-soft)}
+
+/* Stable sidebar layout: every navigation item gets the same vertical footprint. */
+.side { overflow-y: auto; overflow-x: hidden; }
+.nav { flex: 1 1 auto; gap: 5px; min-height: 0; }
+.nav button { min-height: 52px; flex: 0 0 52px; align-items: center; }
+.nav button > span:last-child { min-width: 0; }
+.nav small { line-height: 1.2; }
+.side-bottom { flex: 0 0 auto; margin-top: 14px; padding-top: 14px; }
+.main { min-height: 100vh; }
+.content { width: 100%; }
+@media (max-height: 760px) and (min-width: 701px) {
+  .side { padding-top: 12px; padding-bottom: 12px; }
+  .brand { padding-bottom: 14px; }
+  .nav button { min-height: 46px; flex-basis: 46px; padding-top: 8px; padding-bottom: 8px; }
+  .side-bottom { margin-top: 8px; padding-top: 8px; }
+}
+
+.app-error { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); }
+.app-error-card { width: min(560px, 100%); padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.app-error-card h1 { margin: 7px 0; font-size: 24px; }
+.app-error-card p { color: var(--muted); line-height: 1.6; font-size: 12px; margin-bottom: 18px; }
