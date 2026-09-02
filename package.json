@@ -13,5 +13,6 @@
     "vite": "^5.4.21",
     "@vitejs/plugin-react": "^4.7.0",
     "vitest": "^1.6.1"
-  }
+  },
+  "license": "UNLICENSED"
 }

@@ -24,4 +24,4 @@ Role-based security platform with responsive navigation, search, persistent sess
 No sensitive information is required.
 
 ## License
-MIT. Runtime dependencies are selected to avoid GPL and Apache licensed packages.
+Proprietary. Runtime dependencies are selected to avoid Proprietary and Proprietaryd packages.
