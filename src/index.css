@@ -48,3 +48,29 @@
 .app-error-card { width: min(560px, 100%); padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
 .app-error-card h1 { margin: 7px 0; font-size: 24px; }
 .app-error-card p { color: var(--muted); line-height: 1.6; font-size: 12px; margin-bottom: 18px; }
+
+/* Final sidebar alignment: keep the navigation column straight and reserve a fixed account area. */
+.side{overflow-x:hidden;overflow-y:hidden}
+.nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;gap:5px;padding:0 0 8px}
+.nav button{width:100%;min-height:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:flex-start;padding:9px 11px;gap:11px}
+.nav-icon{width:28px;min-width:28px;height:24px;display:flex;align-items:center;justify-content:center;text-align:center;flex:none}
+.nav-icon .ui-icon{width:18px;height:18px;display:block}
+.nav button>span:last-child{flex:1;min-width:0}
+.side-bottom{flex:0 0 auto;margin-top:8px;padding:10px 0 0;background:var(--nav);border-top:1px solid rgba(148,163,184,.08)}
+.session-card{min-height:58px}
+.signout{min-height:40px}
+@media(max-height:760px) and (min-width:701px){
+  .side{padding-top:12px;padding-bottom:10px}
+  .brand{padding-bottom:12px}
+  .nav{gap:4px;padding-bottom:6px}
+  .nav button{min-height:45px;height:45px;flex-basis:45px;padding-top:7px;padding-bottom:7px}
+  .nav-icon{height:22px}
+  .side-bottom{margin-top:6px;padding-top:7px}
+  .session-card{min-height:54px;padding:8px}
+  .signout{min-height:36px;margin-top:5px;padding-top:7px;padding-bottom:7px}
+}
+@media(max-width:700px){
+  .side{overflow-y:auto}
+  .nav{overflow:visible}
+  .side-bottom{border-top:0}
+}
