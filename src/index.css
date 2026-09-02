@@ -3,3 +3,23 @@
 @media(max-width:700px){.side{transform:translateX(-105%);transition:transform .18s;box-shadow:10px 0 35px rgba(0,0,0,.2)}.side.mobile-open{transform:translateX(0)}.scrim{display:block;position:fixed;inset:0;background:rgba(5,10,20,.45);border:0;z-index:25}.main{margin-left:0;width:100%}.mobile{display:block}.search{display:none}.content{padding:18px}.head{display:block}.head h1{font-size:24px}.actions{margin:13px 0 0}.actions .btn{flex:1}.grid,.three,.project-grid,.team-grid,.alert-grid,.action-grid,.settings-layout,.form-two{grid-template-columns:1fr}.loginbox{grid-template-columns:1fr}.hero{display:none}.formbox{padding:27px}.top{padding:0 14px}.title small{display:none}.avatar{width:34px;height:34px}.operation-hero,.project-banner,.report-hero,.team-banner,.alert-summary{align-items:flex-start;flex-direction:column}.operation-hero .btn,.project-banner .btn,.report-hero .btn,.team-banner .btn{width:100%}.table th:nth-child(3),.table td:nth-child(3){display:none}.modal-actions{flex-wrap:wrap}.modal-actions .btn{flex:1}.detail-grid{grid-template-columns:1fr 1fr}.settings-nav{grid-template-columns:1fr 1fr}.settings-actions .btn{flex:1}}
 
 .ui-icon{display:block;flex:none}.btn,.link-btn,.quick-links button,.nav button,.close,.icon{display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn .ui-icon,.link-btn .ui-icon,.quick-links .ui-icon{vertical-align:middle}.nav-icon{display:grid;place-items:center}.nav-icon .ui-icon{width:18px;height:18px}.action-field{display:grid;gap:6px;font-size:11px;font-weight:750;margin-top:13px}.action-field input,.action-field textarea{width:100%;padding:10px 11px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:9px;resize:vertical}.action-field input:focus,.action-field textarea:focus{border-color:var(--primary);outline:3px solid rgba(79,96,214,.12)}.alert-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}.alert-actions .btn{width:100%}.person-actions .btn{white-space:nowrap}.ui-icon{pointer-events:none}
+/* Navigation and account controls */
+.mobile{display:grid;place-items:center;flex:none}
+.side.collapsed{width:78px;padding-left:10px;padding-right:10px}
+.side.collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+.side.collapsed .brand-text,.side.collapsed .workspace-label,.side.collapsed .nav button>span:last-child,.side.collapsed .session-card>span:last-child,.side.collapsed .signout>span{display:none}
+.side.collapsed .nav button{justify-content:center;padding-left:10px;padding-right:10px}
+.side.collapsed .side-bottom{display:grid;justify-items:center}
+.side.collapsed .session-card{border:0;padding:7px;background:transparent}
+.side.collapsed .signout{justify-content:center;width:40px}
+.side.collapsed~.main{margin-left:78px;width:calc(100% - 78px)}
+.profile-trigger{border:0;background:transparent;color:var(--text);display:flex;align-items:center;gap:3px;padding:2px 0 2px 5px;border-radius:10px}
+.profile-trigger:hover{background:var(--surface2)}
+.profile-caret{display:grid;place-items:center;color:var(--muted)}
+.profile-large{width:64px;height:64px;border-radius:18px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:24px;font-weight:850;border:1px solid var(--line)}
+.profile-identity{display:flex;align-items:center;gap:14px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--surface2)}
+.profile-identity h3{margin:0 0 4px;font-size:17px}.profile-identity p{margin:0 0 8px;color:var(--muted);font-size:11px}
+.profile-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;flex-wrap:wrap}
+.session-card{cursor:pointer;color:inherit;text-align:left;width:100%}
+.signout{display:flex;align-items:center;justify-content:center;gap:6px}
+@media(max-width:700px){.side.collapsed{width:252px}.side.collapsed .brand-text,.side.collapsed .workspace-label,.side.collapsed .nav button>span:last-child,.side.collapsed .session-card>span:last-child,.side.collapsed .signout>span{display:initial}.side.collapsed .nav button{justify-content:flex-start;padding-left:11px;padding-right:11px}.side.collapsed .side-bottom{display:block}.side.collapsed .session-card{border:1px solid #25344a;padding:10px;background:#121e30}.side.collapsed .signout{width:100%;justify-content:center}.side.collapsed~.main{margin-left:0;width:100%}.profile-actions .btn{flex:1;min-width:130px}}
